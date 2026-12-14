@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Portal Académico de Tareas · micentroderecursos-7639f</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --bg-dark: #070b14;
+    --bg-card: rgba(15, 23, 42, 0.88);
+    --bg-card-light: rgba(30, 41, 59, 0.78);
+    --border-subtle: rgba(148, 163, 184, 0.2);
+    --accent-blue: #38bdf8;
+    --accent-indigo: #6366f1;
+    --accent-emerald: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-rose: #f43f5e;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100dvh;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+    background:
+        radial-gradient(ellipse at 12% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 48%),
+        radial-gradient(ellipse at 88% 12%, rgba(99, 102, 241, 0.24) 0%, transparent 48%),
+        radial-gradient(ellipse at 50% 100%, rgba(16, 185, 129, 0.16) 0%, transparent 55%),
+        linear-gradient(180deg, #070b14 0%, #0d1324 55%, #060911 100%);
+    color: var(--text-main);
+    overflow-x: hidden;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Barra superior */
+.top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: rgba(10, 15, 28, 0.84);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.32);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 1.02rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #7dd3fc 0%, #818cf8 55%, #34d399 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 99px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+}
+
+.status-badge.offline {
+    border-color: rgba(250, 204, 21, 0.4);
+    color: #fde047;
+}
+
+.nav-btn {
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background 0.2s ease;
+}
+
+.nav-btn:active {
+    transform: scale(0.95);
+}
+
+/* Contenedor principal */
+.container {
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 18px 16px 36px 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.screen {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    animation: fadeIn 0.24s ease-out;
+}
+
+.screen.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Tarjetas generales */
+.card {
+    background: linear-gradient(145deg, var(--bg-card-light) 0%, var(--bg-card) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 24px;
+    padding: 20px 18px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 36px rgba(0, 0, 0, 0.38);
+}
+
+.hero-card {
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 15%;
+    right: 15%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, #34d399, transparent);
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 99px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    color: #7dd3fc;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+}
+
+.hero-card h1 {
+    font-size: 1.42rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+    background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-card p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.school-credit {
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.2));
+    border: 1px solid rgba(125, 211, 252, 0.38);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.credit-prof {
+    font-size: 0.88rem;
+    font-weight: 900;
+    color: #ffffff;
+}
+
+.credit-inst {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #fde047;
+}
+
+/* Selección de Rol (Menú Principal) */
+.role-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+@media (max-width: 540px) {
+    .role-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.role-card {
+    border-radius: 22px;
+    padding: 22px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    cursor: pointer;
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 28px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.role-card:active {
+    transform: scale(0.97);
+    filter: brightness(0.95);
+}
+
+.role-card.student {
+    background: linear-gradient(145deg, #0284c7 0%, #2563eb 55%, #1d4ed8 100%);
+}
+
+.role-card.teacher {
+    background: linear-gradient(145deg, #d97706 0%, #ea580c 55%, #b91c1c 100%);
+}
+
+.role-icon {
+    font-size: 2.3rem;
+}
+
+.role-title {
+    font-size: 1.12rem;
+    font-weight: 900;
+}
+
+.role-desc {
+    font-size: 0.78rem;
+    opacity: 0.92;
+    line-height: 1.38;
+}
+
+/* Etiquetas de sección */
+.section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(148, 163, 184, 0.28), transparent);
+}
+
+/* Grid de cursos */
+.courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 11px;
+}
+
+.course-btn {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.96));
+    border: 1.5px solid rgba(56, 189, 248, 0.25);
+    border-radius: 18px;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+    transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.course-btn:hover {
+    border-color: #38bdf8;
+}
+
+.course-btn:active {
+    transform: scale(0.95);
+}
+
+.course-btn.active {
+    background: linear-gradient(145deg, rgba(56, 189, 248, 0.25), rgba(99, 102, 241, 0.32));
+    border-color: #38bdf8;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+}
+
+.c-badge {
+    font-size: 1.35rem;
+}
+
+.c-name {
+    font-size: 0.92rem;
+    font-weight: 800;
+}
+
+.c-sub {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+/* Formularios e Inputs */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.form-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #cbd5e1;
+}
+
+.form-input, .form-select, .form-textarea {
+    width: 100%;
+    border-radius: 14px;
+    border: 1.5px solid rgba(148, 163, 184, 0.3);
+    background: rgba(7, 11, 20, 0.85);
+    color: #ffffff;
+    padding: 11px 14px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: #38bdf8;
+}
+
+.form-textarea {
+    min-height: 82px;
+    resize: vertical;
+}
+
+/* Zona de subida de foto */
+.photo-dropzone {
+    border: 2px dashed rgba(56, 189, 248, 0.45);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    background: rgba(15, 23, 42, 0.65);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.photo-dropzone:hover {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.08);
+}
+
+.photo-preview {
+    max-width: 100%;
+    max-height: 220px;
+    border-radius: 12px;
+    margin-top: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: none;
+    object-fit: contain;
+}
+
+/* Botones de acción */
+.btn-primary {
+    width: 100%;
+    height: 48px;
+    border-radius: 15px;
+    border: none;
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 20px rgba(37, 99, 235, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s ease, opacity 0.2s ease;
+}
+
+.btn-primary:active {
+    transform: scale(0.98);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-amber {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 20px rgba(234, 88, 12, 0.35);
+}
+
+.btn-emerald {
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 20px rgba(5, 150, 105, 0.35);
+}
+
+.btn-danger-sm {
+    padding: 6px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    background: rgba(244, 63, 94, 0.16);
+    color: #fda4af;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Listas de tareas publicadas y entregas */
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.task-item {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.task-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.task-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.pill-tag {
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #7dd3fc;
+}
+
+.pill-tag.due {
+    background: rgba(250, 204, 21, 0.14);
+    border-color: rgba(250, 204, 21, 0.32);
+    color: #fde047;
+}
+
+.task-desc {
+    font-size: 0.84rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+    white-space: pre-line;
+}
+
+.submission-thumb {
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+    margin-top: 4px;
+}
+
+/* Pestañas horizontales de filtro */
+.filter-tabs {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+
+.filter-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.filter-tab {
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(30, 41, 59, 0.75);
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.filter-tab.active {
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    color: #ffffff;
+    border-color: transparent;
+}
+
+/* Alertas y mensajes */
+.toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #ffffff;
+    padding: 11px 18px;
+    border-radius: 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    z-index: 200;
+    transition: transform 0.25s ease;
+    text-align: center;
+    max-width: 90%;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Modal Login Docente e Imagen Ampliada */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 16, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 150;
+}
+
+.modal-overlay.show {
+    display: flex;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 390px;
+    background: linear-gradient(155deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 24px;
+    padding: 22px 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.modal-img-box {
+    max-width: 92vw;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.modal-img-box img {
+    max-width: 100%;
+    max-height: 78vh;
+    border-radius: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.footer-credit {
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+    <div class="brand">📚 Aula Virtual · Tareas</div>
+    <div class="top-actions">
+        <span class="status-badge" id="cloudStatus">🌐 Conectando...</span>
+        <button class="nav-btn" id="btnGoHome" style="display:none;">🏠 Inicio</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- PANTALLA 1: SELECCIÓN DE MENÚ (ESTUDIANTE O PROFESOR) -->
+    <section class="screen active" id="screenHome">
+        <div class="card hero-card">
+            <div class="hero-badge">🏫 Plataforma Escolar en Línea</div>
+            <h1>Gestión de Tareas por Curso</h1>
+            <p>Selecciona tu perfil para consultar las actividades publicadas, enviar tus evidencias fotográficas o administrar los cursos.</p>
+            <div class="school-credit">
+                <span class="credit-prof">👨‍🏫 Profesor Cristhian Silva</span>
+                <span class="credit-inst">🏫 Unidad Educativa Vicente Rocafuerte</span>
+            </div>
+        </div>
+
+        <div class="section-label">Elige cómo deseas ingresar</div>
+        <div class="role-grid">
+            <button class="role-card student" id="btnOpenStudent">
+                <span class="role-icon">🎓</span>
+                <span class="role-title">Menú Estudiantes</span>
+                <span class="role-desc">Ingresa a tu curso, revisa las tareas asignadas por el docente y envía la foto de tu tarea.</span>
+            </button>
+
+            <button class="role-card teacher" id="btnOpenTeacherLogin">
+                <span class="role-icon">👨‍🏫</span>
+                <span class="role-title">Menú Profesor</span>
+                <span class="role-desc">Acceso protegido con clave. Publica tareas para cada curso y revisa las fotos enviadas por los estudiantes.</span>
+            </button>
+        </div>
+
+        <footer class="footer-credit">
+            Profesor Cristhian Silva · Unidad Educativa Vicente Rocafuerte
+        </footer>
+    </section>
+
+    <!-- PANTALLA 2: MENÚ DE ESTUDIANTES -->
+    <section class="screen" id="screenStudent">
+        <div class="card">
+            <div class="hero-badge">🎓 Portal del Estudiante</div>
+            <h2 style="font-size:1.18rem; font-weight:900; margin-bottom:4px;">1. Selecciona tu curso</h2>
+            <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:14px;">Solo podrás ver las tareas publicadas por el profesor para tu curso y enviar tu entrega (modo solo lectura en actividades).</p>
+            <div class="courses-grid" id="studentCourseGrid"></div>
+        </div>
+
+        <!-- Panel activo cuando el estudiante elige un curso -->
+        <div id="studentCourseWorkspace" style="display:none; flex-direction:column; gap:16px;">
+            <div class="card">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px;">
+                    <div>
+                        <span class="pill-tag" id="selectedCourseBadge">Octavo EGB</span>
+                        <h3 style="font-size:1.08rem; font-weight:900; margin-top:6px;">📋 Tareas asignadas por el Profesor</h3>
+                    </div>
+                </div>
+                <p style="font-size:0.75rem; color:#94a3b8; margin-bottom:12px;">🔒 Actividades publicadas por el docente (los estudiantes no pueden editar ni borrar estas tareas).</p>
+                <div class="task-list" id="studentAssignedList"></div>
+            </div>
+
+            <div class="card">
+                <div class="hero-badge" style="background:rgba(16,185,129,0.14); border-color:rgba(16,185,129,0.35); color:#6ee7b7;">📤 Entrega de Tarea</div>
+                <h3 style="font-size:1.08rem; font-weight:900; margin-bottom:12px;">Enviar foto de mi tarea resuelta</h3>
+
+                <form id="studentSubmitForm">
+                    <div class="form-group">
+                        <label class="form-label" for="stuName">Nombres y Apellidos del Estudiante *</label>
+                        <input type="text" id="stuName" class="form-input" maxlength="60" placeholder="Ej. María Fernanda López" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="stuTaskSelect">Tarea a la que corresponde *</label>
+                        <select id="stuTaskSelect" class="form-select" required>
+                            <option value="Entrega General">Entrega General del Curso</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="stuNote">Comentario o observación (opcional)</label>
+                        <input type="text" id="stuNote" class="form-input" maxlength="120" placeholder="Ej. Tarea #2 resuelta en el cuaderno">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Foto de la tarea (obligatoria) *</label>
+                        <div class="photo-dropzone" id="photoDropzone">
+                            <div style="font-size:1.7rem; margin-bottom:4px;">📷</div>
+                            <div style="font-size:0.84rem; font-weight:800; color:#e2e8f0;">Toca aquí para tomar foto o elegir imagen</div>
+                            <div style="font-size:0.72rem; color:#94a3b8; margin-top:2px;">Se optimiza automáticamente para envío rápido</div>
+                            <input type="file" id="stuPhotoInput" accept="image/*" style="display:none;">
+                            <img id="stuPhotoPreview" class="photo-preview" alt="Vista previa de tarea">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-emerald" id="btnSendTask">
+                        📤 Enviar Tarea con Foto
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- PANTALLA 3: MENÚ DEL PROFESOR (PROTEGIDO CON CLAVE) -->
+    <section class="screen" id="screenTeacher">
+        <div class="card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <div>
+                <div class="hero-badge" style="background:rgba(245,158,11,0.16); border-color:rgba(245,158,11,0.4); color:#fcd34d; margin-bottom:4px;">👨‍🏫 Panel Exclusivo Docente</div>
+                <h2 style="font-size:1.15rem; font-weight:900;">Prof. Cristhian Silva</h2>
+                <p style="font-size:0.78rem; color:#94a3b8;">Publica tareas por curso y revisa las entregas fotográficas recibidas.</p>
+            </div>
+            <button class="btn-danger-sm" id="btnTeacherLogout">🔒 Cerrar Sesión</button>
+        </div>
+
+        <!-- Pestañas principales del docente -->
+        <div class="filter-tabs" id="teacherMainTabs">
+            <button class="filter-tab active" data-ttab="submissions">📥 Tareas Enviadas por Estudiantes</button>
+            <button class="filter-tab" data-ttab="publish">➕ Subir Nueva Tarea a Curso</button>
+            <button class="filter-tab" data-ttab="manage">📋 Tareas Publicadas</button>
+        </div>
+
+        <!-- SUBSECCIÓN DOCENTE A: VER TAREAS ENVIADAS POR ESTUDIANTES Y CURSO -->
+        <div id="teacherTabSubmissions" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card">
+                <div class="section-label" style="margin-bottom:10px;">Filtrar entregas por curso</div>
+                <div class="filter-tabs" id="teacherSubCourseFilter"></div>
+                <div style="margin-top:12px;" class="task-list" id="teacherSubmissionsList"></div>
+            </div>
+        </div>
+
+        <!-- SUBSECCIÓN DOCENTE B: SUBIR NUEVA TAREA AL MENÚ DE ESTUDIANTES -->
+        <div id="teacherTabPublish" style="display:none; flex-direction:column; gap:12px;">
+            <div class="card">
+                <h3 style="font-size:1.05rem; font-weight:900; margin-bottom:12px;">➕ Publicar Tarea para Estudiantes</h3>
+                <form id="teacherPublishForm">
+                    <div class="form-group">
+                        <label class="form-label" for="pubCourse">Curso destinatario *</label>
+                        <select id="pubCourse" class="form-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pubTitle">Título de la tarea *</label>
+                        <input type="text" id="pubTitle" class="form-input" maxlength="80" placeholder="Ej. Taller #3: Ecuaciones de primer grado" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pubDueDate">Fecha máxima de entrega (opcional)</label>
+                        <input type="date" id="pubDueDate" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pubDesc">Instrucciones de la actividad *</label>
+                        <textarea id="pubDesc" class="form-textarea" maxlength="600" placeholder="Describe los ejercicios o indicaciones que deben resolver los estudiantes..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary btn-amber" id="btnPublishTask">
+                        📌 Publicar Tarea en el Menú de Estudiantes
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- SUBSECCIÓN DOCENTE C: ADMINISTRAR TAREAS PUBLICADAS -->
+        <div id="teacherTabManage" style="display:none; flex-direction:column; gap:12px;">
+            <div class="card">
+                <div class="section-label" style="margin-bottom:10px;">Filtrar tareas publicadas por curso</div>
+                <div class="filter-tabs" id="teacherPubCourseFilter"></div>
+                <div style="margin-top:12px;" class="task-list" id="teacherPublishedList"></div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- MODAL DE ACCESO DOCENTE CON CLAVE -->
+<div class="modal-overlay" id="teacherLoginModal">
+    <div class="modal-box">
+        <div style="text-align:center; margin-bottom:14px;">
+            <div style="font-size:2.1rem; margin-bottom:6px;">🔐</div>
+            <h3 style="font-size:1.15rem; font-weight:900;">Acceso Exclusivo Profesor</h3>
+            <p style="font-size:0.78rem; color:#94a3b8; margin-top:4px;">Ingresa la clave docente para gestionar tareas y revisar entregas.</p>
+        </div>
+        <form id="teacherLoginForm">
+            <div class="form-group">
+                <label class="form-label" for="teacherPassInput">Contraseña del Docente</label>
+                <input type="password" id="teacherPassInput" class="form-input" placeholder="Ingresa la clave..." autocomplete="off" required>
+            </div>
+            <p id="loginErrorMsg" style="color:#fda4af; font-size:0.76rem; font-weight:700; margin-bottom:10px; display:none;">❌ Clave incorrecta. Acceso denegado.</p>
+            <button type="submit" class="btn-primary btn-amber" style="margin-bottom:8px;">🔓 Ingresar al Panel</button>
+            <button type="button" class="nav-btn" id="btnCancelLogin" style="width:100%; justify-content:center;">Cancelar</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL PARA VER FOTO EN GRANDE -->
+<div class="modal-overlay" id="imagePreviewModal">
+    <div class="modal-img-box">
+        <img id="fullModalImg" src="" alt="Evidencia de tarea">
+        <div id="fullModalCaption" style="font-size:0.82rem; font-weight:700; color:#e2e8f0; text-align:center;"></div>
+        <button class="nav-btn" id="btnCloseImgModal">✕ Cerrar vista previa</button>
+    </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    deleteDoc,
+    doc,
+    query,
+    orderBy,
+    limit,
+    onSnapshot,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+// =========================================================================
+// CONFIGURACIÓN FIREBASE (micentroderecursos-7639f)
+// =========================================================================
+const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBq6vyu7kwmql3YJVFdVwV8SUEIRfec2b4",
+    authDomain: "micentroderecursos-7639f.firebaseapp.com",
+    projectId: "micentroderecursos-7639f",
+    storageBucket: "micentroderecursos-7639f.firebasestorage.app",
+    messagingSenderId: "191076193760",
+    appId: "1:191076193760:web:c33f0f2aeb114903ee8785"
+};
+
+const TEACHER_PASSWORD = "@Barcelona1993a";
+
+const COURSES = [
+    { id: "octavo", name: "Octavo", short: "8vo EGB", icon: "📘" },
+    { id: "noveno", name: "Noveno", short: "9no EGB", icon: "📗" },
+    { id: "decimo", name: "Décimo", short: "10mo EGB", icon: "📙" },
+    { id: "1ero_bach", name: "1ero de Bachillerato", short: "1ero BGU", icon: "📕" },
+    { id: "2do_bach", name: "2do de Bachillerato", short: "2do BGU", icon: "📓" }
+];
+
+let db = null;
+let isCloudOnline = false;
+let isTeacherAuthenticated = false;
+
+let publishedTasks = [];
+let studentSubmissions = [];
+
+let selectedStudentCourse = null;
+let teacherSubFilter = "all";
+let teacherPubFilter = "all";
+let compressedPhotoDataUrl = "";
+
+const LOCAL_STORAGE_KEY = "aula_tareas_rocafuerte_v1";
+
+function loadLocalBackup() {
+    try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.tasks)) publishedTasks = parsed.tasks;
+            if (Array.isArray(parsed.submissions)) studentSubmissions = parsed.submissions;
+        }
+    } catch (e) {}
+}
+
+function saveLocalBackup() {
+    try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+            tasks: publishedTasks.slice(0, 60),
+            submissions: studentSubmissions.slice(0, 60)
+        }));
+    } catch (e) {}
+}
+
+function showToast(msg) {
+    const el = document.getElementById("toastEl");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function escapeHtml(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function getCourseName(courseId) {
+    const found = COURSES.find(c => c.id === courseId);
+    return found ? found.name : courseId;
+}
+
+// =========================================================================
+// CONEXIÓN EN TIEMPO REAL CON FIREBASE FIRESTORE
+// =========================================================================
+function initFirebase() {
+    const statusEl = document.getElementById("cloudStatus");
+    try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = getFirestore(app);
+
+        // Escuchar tareas publicadas por el profesor
+        const qTasks = query(
+            collection(db, "portal_tareas_asignadas"),
+            orderBy("createdAtMs", "desc"),
+            limit(100)
+        );
+        onSnapshot(qTasks, (snap) => {
+            isCloudOnline = true;
+            statusEl.classList.remove("offline");
+            statusEl.textContent = "🌐 En línea";
+            publishedTasks = [];
+            snap.forEach(d => publishedTasks.push({ id: d.id, ...d.data() }));
+            saveLocalBackup();
+            refreshActiveViews();
+        }, (err) => {
+            console.error("Error leyendo tareas:", err);
+            statusEl.classList.add("offline");
+            statusEl.textContent = "📴 Modo local";
+        });
+
+        // Escuchar entregas de estudiantes
+        const qSubs = query(
+            collection(db, "portal_tareas_entregas"),
+            orderBy("createdAtMs", "desc"),
+            limit(120)
+        );
+        onSnapshot(qSubs, (snap) => {
+            studentSubmissions = [];
+            snap.forEach(d => studentSubmissions.push({ id: d.id, ...d.data() }));
+            saveLocalBackup();
+            refreshActiveViews();
+        }, (err) => {
+            console.error("Error leyendo entregas:", err);
+        });
+    } catch (e) {
+        console.error("Firebase init error:", e);
+        statusEl.classList.add("offline");
+        statusEl.textContent = "📴 Modo local";
+    }
+}
+
+function refreshActiveViews() {
+    if (document.getElementById("screenStudent").classList.contains("active") && selectedStudentCourse) {
+        renderStudentCourseContent(selectedStudentCourse);
+    }
+    if (document.getElementById("screenTeacher").classList.contains("active") && isTeacherAuthenticated) {
+        renderTeacherSubmissions();
+        renderTeacherPublished();
+    }
+}
+
+// =========================================================================
+// NAVEGACIÓN ENTRE PANTALLAS
+// =========================================================================
+const screenHome = document.getElementById("screenHome");
+const screenStudent = document.getElementById("screenStudent");
+const screenTeacher = document.getElementById("screenTeacher");
+const btnGoHome = document.getElementById("btnGoHome");
+
+function showScreen(target) {
+    // Protección estricta: nunca abrir screenTeacher sin clave validada
+    if (target === screenTeacher && !isTeacherAuthenticated) {
+        openTeacherLoginModal();
+        return;
+    }
+    [screenHome, screenStudent, screenTeacher].forEach(s => s.classList.remove("active"));
+    target.classList.add("active");
+    btnGoHome.style.display = (target === screenHome) ? "none" : "inline-flex";
+}
+
+btnGoHome.addEventListener("click", () => showScreen(screenHome));
+
+document.getElementById("btnOpenStudent").addEventListener("click", () => {
+    renderStudentCourseButtons();
+    showScreen(screenStudent);
+});
+
+// =========================================================================
+// AUTENTICACIÓN DEL PROFESOR (@Barcelona1993a)
+// =========================================================================
+const loginModal = document.getElementById("teacherLoginModal");
+const passInput = document.getElementById("teacherPassInput");
+const loginErrorMsg = document.getElementById("loginErrorMsg");
+
+function openTeacherLoginModal() {
+    if (isTeacherAuthenticated) {
+        initTeacherPanel();
+        showScreen(screenTeacher);
+        return;
+    }
+    passInput.value = "";
+    loginErrorMsg.style.display = "none";
+    loginModal.classList.add("show");
+    setTimeout(() => passInput.focus(), 100);
+}
+
+document.getElementById("btnOpenTeacherLogin").addEventListener("click", openTeacherLoginModal);
+
+document.getElementById("btnCancelLogin").addEventListener("click", () => {
+    loginModal.classList.remove("show");
+});
+
+document.getElementById("teacherLoginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (passInput.value === TEACHER_PASSWORD) {
+        isTeacherAuthenticated = true;
+        loginModal.classList.remove("show");
+        loginErrorMsg.style.display = "none";
+        initTeacherPanel();
+        showScreen(screenTeacher);
+        showToast("✅ Bienvenido, Profesor Cristhian Silva");
+    } else {
+        loginErrorMsg.style.display = "block";
+        passInput.value = "";
+        passInput.focus();
+    }
+});
+
+document.getElementById("btnTeacherLogout").addEventListener("click", () => {
+    isTeacherAuthenticated = false;
+    showScreen(screenHome);
+    showToast("🔒 Sesión docente cerrada");
+});
+
+// =========================================================================
+// MÓDULO ESTUDIANTES (SOLO LECTURA DE TAREAS + ENVÍO DE FOTO)
+// =========================================================================
+function renderStudentCourseButtons() {
+    const grid = document.getElementById("studentCourseGrid");
+    grid.innerHTML = "";
+    COURSES.forEach(c => {
+        const count = publishedTasks.filter(t => t.courseId === c.id).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "course-btn" + (selectedStudentCourse === c.id ? " active" : "");
+        btn.innerHTML = `
+            <span class="c-badge">${c.icon}</span>
+            <span class="c-name">${c.name}</span>
+            <span class="c-sub">${count} ${count === 1 ? "tarea activa" : "tareas activas"}</span>
+        `;
+        btn.addEventListener("click", () => {
+            selectedStudentCourse = c.id;
+            renderStudentCourseButtons();
+            renderStudentCourseContent(c.id);
+        });
+        grid.appendChild(btn);
+    });
+}
+
+function renderStudentCourseContent(courseId) {
+    const workspace = document.getElementById("studentCourseWorkspace");
+    workspace.style.display = "flex";
+
+    const courseObj = COURSES.find(c => c.id === courseId);
+    document.getElementById("selectedCourseBadge").textContent = `${courseObj.icon} ${courseObj.name}`;
+
+    const courseTasks = publishedTasks.filter(t => t.courseId === courseId);
+    const listEl = document.getElementById("studentAssignedList");
+    const selectEl = document.getElementById("stuTaskSelect");
+
+    listEl.innerHTML = "";
+    selectEl.innerHTML = `<option value="Entrega General">Entrega General · ${courseObj.name}</option>`;
+
+    if (courseTasks.length === 0) {
+        listEl.innerHTML = `
+            <div style="text-align:center; padding:18px; color:#94a3b8; font-size:0.84rem; border:1px dashed rgba(255,255,255,0.12); border-radius:14px;">
+                El profesor aún no ha publicado tareas específicas para <strong>${escapeHtml(courseObj.name)}</strong>.<br>
+                Igual puedes enviar una entrega general usando el formulario de abajo.
+            </div>
+        `;
+    } else {
+        courseTasks.forEach(task => {
+            // Añadir al selector de entrega (solo lectura)
+            const opt = document.createElement("option");
+            opt.value = task.title;
+            opt.textContent = task.title;
+            selectEl.appendChild(opt);
+
+            // Renderizar tarjeta de solo lectura (sin botones de editar ni eliminar)
+            const item = document.createElement("div");
+            item.className = "task-item";
+            const dueHtml = task.dueDate ? `<span class="pill-tag due">📅 Entrega: ${escapeHtml(task.dueDate)}</span>` : "";
+            item.innerHTML = `
+                <div class="task-header">
+                    <span class="task-title">📌 ${escapeHtml(task.title)}</span>
+                    ${dueHtml}
+                </div>
+                <div class="task-desc">${escapeHtml(task.description)}</div>
+                <div class="task-meta">
+                    <span>Publicado por Prof. Cristhian Silva · ${escapeHtml(task.dateLabel || "")}</span>
+                </div>
+            `;
+            listEl.appendChild(item);
+        });
+    }
+}
+
+// Compresión automática de foto para que se guarde rápido y sin errores de tamaño
+const photoDropzone = document.getElementById("photoDropzone");
+const photoInput = document.getElementById("stuPhotoInput");
+const photoPreview = document.getElementById("stuPhotoPreview");
+
+photoDropzone.addEventListener("click", () => photoInput.click());
+
+photoInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const MAX_DIM = 920;
+            let w = img.width;
+            let h = img.height;
+            if (w > MAX_DIM || h > MAX_DIM) {
+                if (w > h) {
+                    h = Math.round((h * MAX_DIM) / w);
+                    w = MAX_DIM;
+                } else {
+                    w = Math.round((w * MAX_DIM) / h);
+                    h = MAX_DIM;
+                }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            compressedPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.74);
+            photoPreview.src = compressedPhotoDataUrl;
+            photoPreview.style.display = "block";
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+});
+
+document.getElementById("studentSubmitForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!selectedStudentCourse) {
+        showToast("⚠️ Primero selecciona tu curso");
+        return;
+    }
+    const studentName = document.getElementById("stuName").value.trim();
+    const taskTitle = document.getElementById("stuTaskSelect").value;
+    const note = document.getElementById("stuNote").value.trim();
+
+    if (!studentName) {
+        showToast("⚠️ Escribe tu nombre y apellido");
+        return;
+    }
+    if (!compressedPhotoDataUrl) {
+        showToast("📷 Debes adjuntar una foto de tu tarea");
+        return;
+    }
+
+    const btn = document.getElementById("btnSendTask");
+    btn.disabled = true;
+    btn.textContent = "⏳ Enviando tarea...";
+
+    const now = new Date();
+    const dateLabel = now.toLocaleDateString("es-EC", {
+        day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+    });
+
+    const record = {
+        courseId: selectedStudentCourse,
+        courseName: getCourseName(selectedStudentCourse),
+        studentName,
+        taskTitle,
+        note,
+        photoDataUrl: compressedPhotoDataUrl,
+        dateLabel,
+        createdAtMs: Date.now()
+    };
+
+    try {
+        if (db) {
+            await addDoc(collection(db, "portal_tareas_entregas"), {
+                ...record,
+                createdAt: serverTimestamp()
+            });
+        } else {
+            studentSubmissions.unshift({ id: "local_" + Date.now(), ...record });
+            saveLocalBackup();
+        }
+
+        // Limpiar formulario
+        document.getElementById("stuNote").value = "";
+        photoInput.value = "";
+        compressedPhotoDataUrl = "";
+        photoPreview.style.display = "none";
+        showToast("✅ ¡Tarea enviada correctamente al Profesor!");
+    } catch (err) {
+        console.error("Error enviando tarea:", err);
+        studentSubmissions.unshift({ id: "local_" + Date.now(), ...record });
+        saveLocalBackup();
+        showToast("✅ Guardado localmente (revisa tu conexión a internet)");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "📤 Enviar Tarea con Foto";
+    }
+});
+
+// =========================================================================
+// MÓDULO PROFESOR (PUBLICAR TAREAS Y VER ENTREGAS POR CURSO)
+// =========================================================================
+function initTeacherPanel() {
+    // Llenar select de cursos en formulario publicar
+    const pubSelect = document.getElementById("pubCourse");
+    pubSelect.innerHTML = "";
+    COURSES.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.name;
+        pubSelect.appendChild(opt);
+    });
+
+    renderTeacherCourseFilters();
+    renderTeacherSubmissions();
+    renderTeacherPublished();
+}
+
+function renderTeacherCourseFilters() {
+    const subFilterRow = document.getElementById("teacherSubCourseFilter");
+    const pubFilterRow = document.getElementById("teacherPubCourseFilter");
+
+    const buildButtons = (container, currentVal, onSelect) => {
+        container.innerHTML = "";
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "filter-tab" + (currentVal === "all" ? " active" : "");
+        allBtn.textContent = "Todos los cursos";
+        allBtn.addEventListener("click", () => onSelect("all"));
+        container.appendChild(allBtn);
+
+        COURSES.forEach(c => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "filter-tab" + (currentVal === c.id ? " active" : "");
+            btn.textContent = c.name;
+            btn.addEventListener("click", () => onSelect(c.id));
+            container.appendChild(btn);
+        });
+    };
+
+    buildButtons(subFilterRow, teacherSubFilter, (val) => {
+        teacherSubFilter = val;
+        renderTeacherCourseFilters();
+        renderTeacherSubmissions();
+    });
+
+    buildButtons(pubFilterRow, teacherPubFilter, (val) => {
+        teacherPubFilter = val;
+        renderTeacherCourseFilters();
+        renderTeacherPublished();
+    });
+}
+
+// Pestañas internas del panel docente
+document.querySelectorAll("#teacherMainTabs .filter-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+        if (!isTeacherAuthenticated) return;
+        document.querySelectorAll("#teacherMainTabs .filter-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+
+        const target = tab.dataset.ttab;
+        document.getElementById("teacherTabSubmissions").style.display = target === "submissions" ? "flex" : "none";
+        document.getElementById("teacherTabPublish").style.display = target === "publish" ? "flex" : "none";
+        document.getElementById("teacherTabManage").style.display = target === "manage" ? "flex" : "none";
+    });
+});
+
+// Publicar nueva tarea desde el panel del profesor
+document.getElementById("teacherPublishForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!isTeacherAuthenticated) return;
+
+    const courseId = document.getElementById("pubCourse").value;
+    const title = document.getElementById("pubTitle").value.trim();
+    const dueDate = document.getElementById("pubDueDate").value;
+    const description = document.getElementById("pubDesc").value.trim();
+
+    if (!title || !description) return;
+
+    const btn = document.getElementById("btnPublishTask");
+    btn.disabled = true;
+    btn.textContent = "⏳ Publicando...";
+
+    const dateLabel = new Date().toLocaleDateString("es-EC", {
+        day: "2-digit", month: "2-digit", year: "numeric"
+    });
+
+    const newTask = {
+        courseId,
+        courseName: getCourseName(courseId),
+        title,
+        dueDate,
+        description,
+        dateLabel,
+        createdAtMs: Date.now()
+    };
+
+    try {
+        if (db) {
+            await addDoc(collection(db, "portal_tareas_asignadas"), {
+                ...newTask,
+                createdAt: serverTimestamp()
+            });
+        } else {
+            publishedTasks.unshift({ id: "local_t_" + Date.now(), ...newTask });
+            saveLocalBackup();
+        }
+
+        document.getElementById("pubTitle").value = "";
+        document.getElementById("pubDueDate").value = "";
+        document.getElementById("pubDesc").value = "";
+        showToast(`✅ Tarea publicada para ${getCourseName(courseId)}`);
+    } catch (err) {
+        console.error("Error publicando tarea:", err);
+        publishedTasks.unshift({ id: "local_t_" + Date.now(), ...newTask });
+        saveLocalBackup();
+        showToast("✅ Tarea guardada localmente");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "📌 Publicar Tarea en el Menú de Estudiantes";
+    }
+});
+
+// Renderizar entregas enviadas por estudiantes
+function renderTeacherSubmissions() {
+    if (!isTeacherAuthenticated) return;
+    const list = document.getElementById("teacherSubmissionsList");
+    list.innerHTML = "";
+
+    const filtered = studentSubmissions.filter(s => {
+        if (teacherSubFilter === "all") return true;
+        return s.courseId === teacherSubFilter;
+    });
+
+    if (filtered.length === 0) {
+        list.innerHTML = `
+            <div style="text-align:center; padding:22px; color:#94a3b8; font-size:0.84rem;">
+                Aún no hay tareas enviadas por estudiantes en esta selección.
+            </div>
+        `;
+        return;
+    }
+
+    filtered.forEach(sub => {
+        const card = document.createElement("div");
+        card.className = "task-item";
+        card.innerHTML = `
+            <div class="task-header">
+                <div>
+                    <span class="pill-tag">${escapeHtml(sub.courseName || getCourseName(sub.courseId))}</span>
+                    <div class="task-title" style="margin-top:6px;">👤 ${escapeHtml(sub.studentName)}</div>
+                </div>
+                <button type="button" class="btn-danger-sm" data-del-sub="${escapeHtml(sub.id)}">🗑️ Borrar</button>
+            </div>
+            <div class="task-meta">
+                <span>📌 ${escapeHtml(sub.taskTitle || "Entrega General")}</span>
+                <span>· 🕒 ${escapeHtml(sub.dateLabel || "")}</span>
+            </div>
+            ${sub.note ? `<div class="task-desc">💬 ${escapeHtml(sub.note)}</div>` : ""}
+            ${sub.photoDataUrl ? `<img src="${sub.photoDataUrl}" class="submission-thumb" alt="Tarea de ${escapeHtml(sub.studentName)}">` : ""}
+        `;
+
+        const imgEl = card.querySelector(".submission-thumb");
+        if (imgEl) {
+            imgEl.addEventListener("click", () => {
+                document.getElementById("fullModalImg").src = sub.photoDataUrl;
+                document.getElementById("fullModalCaption").textContent =
+                    `${sub.studentName} · ${sub.courseName || getCourseName(sub.courseId)} · ${sub.taskTitle || ""}`;
+                document.getElementById("imagePreviewModal").classList.add("show");
+            });
+        }
+
+        const delBtn = card.querySelector("[data-del-sub]");
+        delBtn.addEventListener("click", async () => {
+            if (!confirm(`¿Eliminar la entrega de ${sub.studentName}?`)) return;
+            if (db && !String(sub.id).startsWith("local_")) {
+                await deleteDoc(doc(db, "portal_tareas_entregas", sub.id));
+            } else {
+                studentSubmissions = studentSubmissions.filter(x => x.id !== sub.id);
+                saveLocalBackup();
+                renderTeacherSubmissions();
+            }
+            showToast("🗑️ Entrega eliminada");
+        });
+
+        list.appendChild(card);
+    });
+}
+
+// Renderizar tareas publicadas para que el profesor pueda administrarlas o borrarlas
+function renderTeacherPublished() {
+    if (!isTeacherAuthenticated) return;
+    const list = document.getElementById("teacherPublishedList");
+    list.innerHTML = "";
+
+    const filtered = publishedTasks.filter(t => {
+        if (teacherPubFilter === "all") return true;
+        return t.courseId === teacherPubFilter;
+    });
+
+    if (filtered.length === 0) {
+        list.innerHTML = `
+            <div style="text-align:center; padding:22px; color:#94a3b8; font-size:0.84rem;">
+                No hay tareas publicadas en este filtro.
+            </div>
+        `;
+        return;
+    }
+
+    filtered.forEach(task => {
+        const card = document.createElement("div");
+        card.className = "task-item";
+        card.innerHTML = `
+            <div class="task-header">
+                <div>
+                    <span class="pill-tag">${escapeHtml(task.courseName || getCourseName(task.courseId))}</span>
+                    ${task.dueDate ? `<span class="pill-tag due" style="margin-left:5px;">📅 ${escapeHtml(task.dueDate)}</span>` : ""}
+                    <div class="task-title" style="margin-top:6px;">📌 ${escapeHtml(task.title)}</div>
+                </div>
+                <button type="button" class="btn-danger-sm" data-del-task="${escapeHtml(task.id)}">🗑️ Eliminar</button>
+            </div>
+            <div class="task-desc">${escapeHtml(task.description)}</div>
+        `;
+
+        card.querySelector("[data-del-task]").addEventListener("click", async () => {
+            if (!confirm(`¿Eliminar la tarea "${task.title}"?`)) return;
+            if (db && !String(task.id).startsWith("local_")) {
+                await deleteDoc(doc(db, "portal_tareas_asignadas", task.id));
+            } else {
+                publishedTasks = publishedTasks.filter(x => x.id !== task.id);
+                saveLocalBackup();
+                renderTeacherPublished();
+            }
+            showToast("🗑️ Tarea eliminada");
+        });
+
+        list.appendChild(card);
+    });
+}
+
+document.getElementById("btnCloseImgModal").addEventListener("click", () => {
+    document.getElementById("imagePreviewModal").classList.remove("show");
+});
+
+document.getElementById("imagePreviewModal").addEventListener("click", (e) => {
+    if (e.target.id === "imagePreviewModal") {
+        document.getElementById("imagePreviewModal").classList.remove("show");
+    }
+});
+
+// Inicializar aplicación
+loadLocalBackup();
+initFirebase();
+</script>
+</body>
+</html>
