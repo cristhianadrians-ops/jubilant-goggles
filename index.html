@@ -419,6 +419,30 @@ body {
     object-fit: contain;
 }
 
+.task-attachment-img {
+    width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    background: rgba(2, 6, 23, 0.75);
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    cursor: pointer;
+    margin-top: 4px;
+}
+
+.btn-clear-photo {
+    margin-top: 8px;
+    padding: 5px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    background: rgba(244, 63, 94, 0.16);
+    color: #fda4af;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+}
+
 /* Botones de acción */
 .btn-primary {
     width: 100%;
@@ -804,6 +828,19 @@ body {
                         <label class="form-label" for="pubDesc">Instrucciones de la actividad *</label>
                         <textarea id="pubDesc" class="form-textarea" maxlength="600" placeholder="Describe los ejercicios o indicaciones que deben resolver los estudiantes..." required></textarea>
                     </div>
+                    <div class="form-group">
+                        <label class="form-label">Imagen de apoyo o guía (opcional)</label>
+                        <div class="photo-dropzone" id="pubPhotoDropzone">
+                            <div style="font-size:1.5rem; margin-bottom:4px;">🖼️</div>
+                            <div style="font-size:0.82rem; font-weight:800; color:#e2e8f0;">Toca aquí para adjuntar una imagen opcional</div>
+                            <div style="font-size:0.72rem; color:#94a3b8; margin-top:2px;">Ideal para esquemas, ejercicios o ejemplos; se optimiza automáticamente</div>
+                            <input type="file" id="pubPhotoInput" accept="image/*" style="display:none;">
+                            <img id="pubPhotoPreview" class="photo-preview" alt="Vista previa de imagen de tarea">
+                        </div>
+                        <div>
+                            <button type="button" class="btn-clear-photo" id="btnClearPubPhoto">✕ Quitar imagen</button>
+                        </div>
+                    </div>
                     <button type="submit" class="btn-primary btn-amber" id="btnPublishTask">
                         📌 Publicar Tarea en el Menú de Estudiantes
                     </button>
@@ -902,6 +939,7 @@ let selectedStudentCourse = null;
 let teacherSubFilter = "all";
 let teacherPubFilter = "all";
 let compressedPhotoDataUrl = "";
+let compressedPubPhotoDataUrl = "";
 
 const LOCAL_STORAGE_KEY = "aula_tareas_rocafuerte_v1";
 
@@ -1143,10 +1181,20 @@ function renderStudentCourseContent(courseId) {
                     ${dueHtml}
                 </div>
                 <div class="task-desc">${escapeHtml(task.description)}</div>
+                ${task.photoDataUrl ? `<img src="${task.photoDataUrl}" class="task-attachment-img" alt="Imagen adjunta de ${escapeHtml(task.title)}">` : ""}
                 <div class="task-meta">
                     <span>Publicado por Prof. Cristhian Silva · ${escapeHtml(task.dateLabel || "")}</span>
                 </div>
             `;
+            const taskImgEl = item.querySelector(".task-attachment-img");
+            if (taskImgEl) {
+                taskImgEl.addEventListener("click", () => {
+                    document.getElementById("fullModalImg").src = task.photoDataUrl;
+                    document.getElementById("fullModalCaption").textContent =
+                        `${task.title} · ${courseObj.name}`;
+                    document.getElementById("imagePreviewModal").classList.add("show");
+                });
+            }
             listEl.appendChild(item);
         });
     }
@@ -1329,6 +1377,62 @@ document.querySelectorAll("#teacherMainTabs .filter-tab").forEach(tab => {
     });
 });
 
+// Compresión opcional de imagen al publicar tarea como docente
+const pubPhotoDropzone = document.getElementById("pubPhotoDropzone");
+const pubPhotoInput = document.getElementById("pubPhotoInput");
+const pubPhotoPreview = document.getElementById("pubPhotoPreview");
+const btnClearPubPhoto = document.getElementById("btnClearPubPhoto");
+
+function resetPubPhoto() {
+    pubPhotoInput.value = "";
+    compressedPubPhotoDataUrl = "";
+    pubPhotoPreview.src = "";
+    pubPhotoPreview.style.display = "none";
+    btnClearPubPhoto.style.display = "none";
+}
+
+pubPhotoDropzone.addEventListener("click", () => pubPhotoInput.click());
+
+pubPhotoInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const MAX_DIM = 920;
+            let w = img.width;
+            let h = img.height;
+            if (w > MAX_DIM || h > MAX_DIM) {
+                if (w > h) {
+                    h = Math.round((h * MAX_DIM) / w);
+                    w = MAX_DIM;
+                } else {
+                    w = Math.round((w * MAX_DIM) / h);
+                    h = MAX_DIM;
+                }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            compressedPubPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.74);
+            pubPhotoPreview.src = compressedPubPhotoDataUrl;
+            pubPhotoPreview.style.display = "block";
+            btnClearPubPhoto.style.display = "inline-block";
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+});
+
+btnClearPubPhoto.addEventListener("click", (e) => {
+    e.stopPropagation();
+    resetPubPhoto();
+});
+
 // Publicar nueva tarea desde el panel del profesor
 document.getElementById("teacherPublishForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1355,6 +1459,7 @@ document.getElementById("teacherPublishForm").addEventListener("submit", async (
         title,
         dueDate,
         description,
+        photoDataUrl: compressedPubPhotoDataUrl || "",
         dateLabel,
         createdAtMs: Date.now()
     };
@@ -1373,6 +1478,7 @@ document.getElementById("teacherPublishForm").addEventListener("submit", async (
         document.getElementById("pubTitle").value = "";
         document.getElementById("pubDueDate").value = "";
         document.getElementById("pubDesc").value = "";
+        resetPubPhoto();
         showToast(`✅ Tarea publicada para ${getCourseName(courseId)}`);
     } catch (err) {
         console.error("Error publicando tarea:", err);
@@ -1484,7 +1590,18 @@ function renderTeacherPublished() {
                 <button type="button" class="btn-danger-sm" data-del-task="${escapeHtml(task.id)}">🗑️ Eliminar</button>
             </div>
             <div class="task-desc">${escapeHtml(task.description)}</div>
+            ${task.photoDataUrl ? `<img src="${task.photoDataUrl}" class="task-attachment-img" alt="Imagen adjunta de ${escapeHtml(task.title)}">` : ""}
         `;
+
+        const pubImgEl = card.querySelector(".task-attachment-img");
+        if (pubImgEl) {
+            pubImgEl.addEventListener("click", () => {
+                document.getElementById("fullModalImg").src = task.photoDataUrl;
+                document.getElementById("fullModalCaption").textContent =
+                    `${task.title} · ${task.courseName || getCourseName(task.courseId)}`;
+                document.getElementById("imagePreviewModal").classList.add("show");
+            });
+        }
 
         card.querySelector("[data-del-task]").addEventListener("click", async () => {
             if (!confirm(`¿Eliminar la tarea "${task.title}"?`)) return;
